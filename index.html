@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云洲空间 · 图片视频与 QQ 邮箱账号中心</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<style>
+  :root{
+    --brand: 12,183,245;
+    --brand-deep: 8,104,180;
+    --accent: 255,109,58;
+    --ink: 15,23,42;
+    --muted: 100,116,139;
+    --serif: 'Songti SC','STSong','SimSun',Georgia,serif;
+    --sans: 'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif;
+    --mono: 'SF Mono','Menlo','Consolas','Courier New',monospace;
+  }
+  *{ -webkit-tap-highlight-color: transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: var(--sans);
+    color: rgb(var(--ink));
+    background:
+      radial-gradient(1100px 560px at 10% -10%, rgba(var(--brand),.18), transparent 62%),
+      radial-gradient(820px 460px at 94% -4%, rgba(var(--accent),.12), transparent 58%),
+      linear-gradient(180deg,#f8fcff 0%, #eef5fb 60%, #e9f2fa 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.65;
+  }
+  body::before{
+    content:""; position: fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image: linear-gradient(rgba(15,23,42,.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(15,23,42,.035) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(1200px 700px at 50% 0%, #000 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(1200px 700px at 50% 0%, #000 0%, transparent 78%);
+  }
+  .serif{ font-family: var(--serif); }
+  .mono{ font-family: var(--mono); }
+  .view{ display: none; }
+  .view.active{ display: block; }
+  @keyframes rise{ from{ opacity:.94; transform: translateY(12px); } to{ opacity:1; transform: none; } }
+  @keyframes pop{ from{ opacity:.94; transform: scale(.97); } to{ opacity:1; transform: none; } }
+  @keyframes slidein{ from{ opacity:.94; transform: translateX(14px); } to{ opacity:1; transform:none; } }
+  .rise{ animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+  .pop{ animation: pop .35s cubic-bezier(.2,.8,.2,1) both; }
+  .slidein{ animation: slidein .4s cubic-bezier(.2,.8,.2,1) both; }
+  .stagger > *{ animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+  .stagger > *:nth-child(1){ animation-delay:.03s } .stagger > *:nth-child(2){ animation-delay:.08s }
+  .stagger > *:nth-child(3){ animation-delay:.13s } .stagger > *:nth-child(4){ animation-delay:.18s }
+  .stagger > *:nth-child(5){ animation-delay:.23s } .stagger > *:nth-child(6){ animation-delay:.28s }
+  .stagger > *:nth-child(7){ animation-delay:.33s } .stagger > *:nth-child(8){ animation-delay:.38s }
+  .glass{ background: rgba(255,255,255,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .card{ border:1px solid rgba(15,23,42,.07); border-radius:18px; background: rgba(255,255,255,.86); box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 30px -18px rgba(15,23,42,.22); }
+  .field{ width:100%; border:1.5px solid rgba(15,23,42,.12); background:#fff; border-radius:12px; padding:12px 14px; font-size:16px; font-family:var(--sans); color:rgb(var(--ink)); transition: border-color .18s, box-shadow .18s, background .18s; }
+  .field::placeholder{ color:#9aa8b8; }
+  .field:focus{ outline:none; border-color: rgba(var(--brand),.85); box-shadow: 0 0 0 4px rgba(var(--brand),.16); }
+  .field.err{ border-color:#ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.12); }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; cursor:pointer; font-family:var(--sans); font-weight:600; border-radius:12px; transition: transform .16s cubic-bezier(.2,.8,.2,1), box-shadow .18s, background .18s, color .18s; }
+  .btn:active{ transform: translateY(1px) scale(.99); }
+  .btn-primary{ background: linear-gradient(135deg, rgb(var(--brand)), rgb(var(--brand-deep))); color:#fff; box-shadow: 0 10px 22px -12px rgba(var(--brand-deep),.85); }
+  .btn-primary:hover{ box-shadow: 0 14px 26px -12px rgba(var(--brand-deep),.95); }
+  .btn-ghost{ background:#fff; color: rgb(var(--ink)); border:1.5px solid rgba(15,23,42,.12); }
+  .btn-ghost:hover{ border-color: rgba(var(--brand),.7); color: rgb(var(--brand-deep)); }
+  .btn-soft{ background: rgba(var(--brand),.1); color: rgb(var(--brand-deep)); }
+  .btn-soft:hover{ background: rgba(var(--brand),.18); }
+  .btn-danger{ background:#fff; color:#dc2626; border:1.5px solid rgba(220,38,38,.28); }
+  .btn-danger:hover{ background: rgba(220,38,38,.07); }
+  .btn[disabled]{ opacity:.55; cursor:not-allowed; }
+  .navlink{ padding:9px 14px; border-radius:11px; font-size:15px; font-weight:600; color: rgb(var(--muted)); cursor:pointer; background:transparent; border:none; font-family:var(--sans); transition: background .18s, color .18s; }
+  .navlink:hover{ background: rgba(var(--brand),.09); color: rgb(var(--brand-deep)); }
+  .navlink.on{ background: linear-gradient(135deg, rgba(var(--brand),.95), rgba(var(--brand-deep),.95)); color:#fff; box-shadow: 0 8px 18px -12px rgba(var(--brand-deep),.9); }
+  .tabbtn{ padding:10px 16px; border-radius:11px; font-size:15px; font-weight:600; color: rgb(var(--muted)); background:#fff; border:1.5px solid rgba(15,23,42,.1); cursor:pointer; font-family:var(--sans); transition: all .18s; }
+  .tabbtn:hover{ border-color: rgba(var(--brand),.6); }
+  .tabbtn[aria-selected="true"], .tabbtn[aria-pressed="true"]{ background: linear-gradient(135deg, rgba(var(--brand),.95), rgba(var(--brand-deep),.95)); color:#fff; border-color: transparent; box-shadow: 0 10px 20px -14px rgba(var(--brand-deep),.95); }
+  .panel{ display:none; } .panel.on{ display:block; }
+  .chip{ display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-size:12.5px; font-weight:600; background: rgba(var(--brand),.11); color: rgb(var(--brand-deep)); }
+  .chip-warm{ background: rgba(var(--accent),.13); color:#c2410c; }
+  .media-tile{ position:relative; overflow:hidden; border-radius:16px; background:#dfeaf3; border:1px solid rgba(15,23,42,.07); }
+  .media-tile img, .media-tile video{ width:100%; height:100%; object-fit:cover; display:block; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .media-tile:hover img, .media-tile:hover video{ transform: scale(1.045); }
+  .media-tile .veil{ position:absolute; inset:auto 0 0 0; padding:22px 12px 10px; background: linear-gradient(180deg, transparent, rgba(6,26,42,.78)); color:#fff; }
+  .pl-icon{ width:38px; height:38px; border-radius:50%; background: rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px -6px rgba(0,0,0,.5); }
+  .drop{ border:2px dashed rgba(var(--brand),.42); border-radius:18px; background: linear-gradient(150deg, rgba(var(--brand),.07), rgba(255,255,255,.7)); transition: border-color .2s, background .2s, transform .2s; }
+  .drop.hot{ border-color: rgba(var(--brand),1); background: rgba(var(--brand),.14); transform: translateY(-2px); }
+  .bar{ height:8px; border-radius:999px; background: rgba(15,23,42,.09); overflow:hidden; }
+  .bar > i{ display:block; height:100%; border-radius:999px; background: linear-gradient(90deg, rgb(var(--brand)), rgb(var(--brand-deep))); transition: width .25s ease; }
+  .avatar-ring{ box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 0 0 7px rgba(var(--brand),.35); }
+  details.faq{ border:1px solid rgba(15,23,42,.08); border-radius:14px; background: rgba(255,255,255,.8); overflow:hidden; }
+  details.faq summary{ cursor:pointer; padding:14px 16px; font-weight:600; font-size:16px; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  details.faq summary::-webkit-details-marker{ display:none; }
+  details.faq summary::after{ content:"+"; font-size:20px; color: rgba(var(--brand-deep),.9); font-weight:700; }
+  details.faq[open] summary::after{ content:"–"; }
+  details.faq .ans{ padding:0 16px 16px; color:#3f4d5e; font-size:15.5px; }
+  .modal-mask{ position: fixed; inset:0; z-index:70; background: rgba(8,20,34,.52); backdrop-filter: blur(4px); display:none; align-items:center; justify-content:center; padding:18px; }
+  .modal-mask.on{ display:flex; }
+  .modal-box{ background:#fff; border-radius:20px; max-width:560px; width:100%; max-height:88vh; overflow:auto; box-shadow:0 30px 70px -30px rgba(0,0,0,.6); animation: pop .28s cubic-bezier(.2,.8,.2,1) both; }
+  #toastRoot{ position: fixed; z-index:90; left:50%; transform: translateX(-50%); top:16px; display:flex; flex-direction:column; gap:10px; align-items:center; pointer-events:none; width: calc(100% - 28px); max-width: 460px; }
+  .toast{ pointer-events:auto; width:100%; border-radius:14px; padding:12px 15px; font-size:15px; font-weight:600; background:#fff; color: rgb(var(--ink)); border:1px solid rgba(15,23,42,.08); box-shadow: 0 18px 40px -22px rgba(15,23,42,.65); display:flex; align-items:center; gap:10px; animation: pop .3s cubic-bezier(.2,.8,.2,1) both; }
+  .toast.ok{ border-left:5px solid #10b981; } .toast.warn{ border-left:5px solid #f59e0b; } .toast.err{ border-left:5px solid #ef4444; } .toast.info{ border-left:5px solid rgb(var(--brand)); }
+  .dropdown{ position:absolute; right:0; top: calc(100% + 10px); width: 268px; background:#fff; border:1px solid rgba(15,23,42,.09); border-radius:16px; box-shadow: 0 26px 60px -26px rgba(15,23,42,.6); padding:10px; display:none; z-index:60; }
+  .dropdown.on{ display:block; animation: pop .22s cubic-bezier(.2,.8,.2,1) both; }
+  .acct-row{ display:flex; align-items:center; gap:11px; padding:9px 10px; border-radius:12px; cursor:pointer; border:none; background:transparent; width:100%; text-align:left; font-family:var(--sans); transition: background .16s; }
+  .acct-row:hover{ background: rgba(var(--brand),.09); }
+  .acct-row .nm{ font-size:14.5px; font-weight:700; line-height:1.3; color: rgb(var(--ink)); }
+  .acct-row .em{ font-size:12.5px; color: rgb(var(--muted)); }
+  .sizer{ max-width:1180px; margin:0 auto; padding:0 18px; }
+  .kpi{ font-family: var(--mono); font-weight:700; letter-spacing:-.02em; }
+  ::-webkit-scrollbar{ width:10px; height:10px; } ::-webkit-scrollbar-thumb{ background: rgba(15,23,42,.18); border-radius:999px; border:3px solid transparent; background-clip: content-box; }
+</style>
+</head>
+<body>
+
+<div id="toastRoot" aria-live="polite"></div>
+
+<!-- ================= 顶栏 ================= -->
+<header id="topbar" class="glass" style="position:sticky; top:0; z-index:50; border-bottom:1px solid rgba(15,23,42,.08); display:none;">
+  <div class="sizer" style="display:flex; align-items:center; gap:12px; height:66px;">
+    <button class="btn" data-act="nav:home" style="background:transparent; padding:0; gap:10px;">
+      <span style="width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, rgb(var(--brand)), rgb(var(--brand-deep))); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 20px -12px rgba(var(--brand-deep),.95);">
+        <svg viewBox="0 0 24 24" class="w-[20px] h-[20px] shrink-0" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 3l9 5.5v7L12 21l-9-5.5z"/><path d="M12 21v-8.5"/><path d="m3 8.5 9 4 9-4"/></svg>
+      </span>
+      <span style="text-align:left;">
+        <span class="serif" style="display:block; font-size:18px; font-weight:700; letter-spacing:.02em; line-height:1.15;">云洲空间</span>
+        <span style="display:block; font-size:11.5px; color:rgb(var(--muted)); letter-spacing:.12em; text-transform:uppercase;">Media Cloud</span>
+      </span>
+    </button>
+    <nav id="mainNav" style="display:none; align-items:center; gap:4px; margin-left:12px;">
+      <button class="navlink" data-act="nav:home">首页</button>
+      <button class="navlink" data-act="nav:upload">上传中心</button>
+      <button class="navlink" data-act="nav:mine">个人中心</button>
+      <button class="navlink" data-act="nav:accounts">账号管理</button>
+    </nav>
+    <div style="flex:1;"></div>
+    <div id="userZone" style="position:relative; display:none;">
+      <button class="btn btn-ghost" data-act="ui:user-menu" style="padding:6px 10px 6px 6px; gap:9px;">
+        <img id="navAvatar" alt="头像" style="width:32px;height:32px;border-radius:10px;object-fit:cover;">
+        <span id="navName" style="font-size:14.5px; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">用户</span>
+        <svg viewBox="0 0 24 24" class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="userMenu" class="dropdown">
+        <div style="display:flex; gap:10px; align-items:center; padding:8px 10px 12px; border-bottom:1px solid rgba(15,23,42,.08); margin-bottom:8px;">
+          <img id="menuAvatar" alt="头像" style="width:44px;height:44px;border-radius:13px;object-fit:cover;">
+          <div style="min-width:0;">
+            <div id="menuName" style="font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">用户</div>
+            <div id="menuMail" style="font-size:12.5px; color:rgb(var(--muted)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</div>
+          </div>
+        </div>
+        <button class="acct-row" data-act="nav:mine">
+          <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="rgb(var(--brand-deep))" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          <span><span class="nm">个人中心</span><br><span class="em">头像、资料、我的媒体</span></span>
+        </button>
+        <button class="acct-row" data-act="nav:accounts">
+          <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="rgb(var(--brand-deep))" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+          <span><span class="nm">账号管理</span><br><span class="em">切换账号 / 添加账号</span></span>
+        </button>
+        <button class="acct-row" data-act="account:logout">
+          <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="#dc2626" stroke-width="1.9" stroke-linecap="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg>
+          <span><span class="nm" style="color:#dc2626;">退出登录</span><br><span class="em">保留本机账号记录</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main style="position:relative; z-index:1;">
+
+<!-- ================= 登录页 ================= -->
+<section id="view-login" class="view">
+  <div class="sizer" style="padding-top:34px; padding-bottom:46px;">
+    <div style="display:grid; gap:26px; grid-template-columns:1fr;" class="lg-grid">
+      <div class="rise">
+        <span class="chip"><svg viewBox="0 0 24 24" class="w-[14px] h-[14px] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></svg>图片 · 视频 · 账号，一站安放</span>
+        <h1 class="serif" style="font-size:clamp(32px,6vw,56px); line-height:1.06; margin:16px 0 12px; letter-spacing:-.01em;">
+          把照片与影像<br>存进属于你的<span style="color:rgb(var(--brand-deep));">云洲空间</span>
+        </h1>
+        <p style="font-size:16.5px; color:#42536a; max-width:520px; margin:0 0 22px;">
+          用 QQ 邮箱注册一个账号，上传本地图片与视频，随时更换头像、切换账号，所有内容只保存在这台设备上。
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <button class="btn btn-primary" data-act="nav:register" style="padding:13px 22px; font-size:16px;">
+            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            用 QQ 邮箱注册
+          </button>
+          <button class="btn btn-ghost" data-act="ui:goto-quick" style="padding:13px 20px; font-size:16px;">本机已有账号</button>
+        </div>
+        <div id="landingStats" class="stagger" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:28px; max-width:520px;"></div>
+      </div>
+
+      <div class="card rise" style="padding:22px; align-self:start; max-width:520px; width:100%; justify-self:end;">
+        <div style="display:flex; gap:10px; margin-bottom:16px;" role="tablist">
+          <button class="tabbtn" role="tab" data-act="ui:login-mode:mail" aria-selected="true" style="flex:1;">QQ 邮箱登录</button>
+          <button class="tabbtn" role="tab" data-act="ui:login-mode:quick" aria-selected="false" style="flex:1;">本机账号快捷登录</button>
+        </div>
+
+        <div id="loginMail" class="panel on">
+          <form id="loginForm" novalidate>
+            <label style="display:block; font-size:14px; font-weight:600; margin-bottom:7px;" for="loginEmail">QQ 邮箱</label>
+            <input id="loginEmail" class="field" type="email" inputmode="email" placeholder="例如 10001@qq.com" autocomplete="username">
+            <div id="loginEmailErr" style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;"></div>
+            <label style="display:block; font-size:14px; font-weight:600; margin:6px 0 7px;" for="loginPwd">密码</label>
+            <input id="loginPwd" class="field" type="password" placeholder="请输入密码" autocomplete="current-password">
+            <div id="loginPwdErr" style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;"></div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin:4px 0 16px;">
+              <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#42536a; cursor:pointer;">
+                <input id="rememberMe" type="checkbox" checked style="width:17px;height:17px;accent-color:rgb(var(--brand-deep));"> 记住登录状态
+              </label>
+              <button type="button" class="btn" data-act="ui:forgot" style="background:transparent; color:rgb(var(--brand-deep)); font-size:14px; padding:0;">忘记密码？</button>
+            </div>
+            <button id="loginSubmit" class="btn btn-primary" type="submit" style="width:100%; padding:13px; font-size:16px;">登录</button>
+          </form>
+          <p style="margin:14px 0 0; font-size:14px; color:rgb(var(--muted)); text-align:center;">
+            还没有账号？<button class="btn" data-act="nav:register" style="background:transparent; color:rgb(var(--brand-deep)); font-weight:700; font-size:14px; padding:0;">立即注册</button>
+          </p>
+        </div>
+
+        <div id="loginQuick" class="panel">
+          <p style="font-size:14.5px; color:#42536a; margin:0 0 12px;">这台设备上注册过的账号，点一下即可进入。</p>
+          <div id="quickList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 注册页 ================= -->
+<section id="view-register" class="view">
+  <div class="sizer" style="padding-top:30px; padding-bottom:46px; max-width:760px;">
+    <button class="btn btn-ghost rise" data-act="nav:login" style="padding:9px 14px; font-size:14.5px; margin-bottom:16px;">
+      <svg viewBox="0 0 24 24" class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>
+      返回登录
+    </button>
+    <div class="card rise" style="padding:24px;">
+      <h2 class="serif" style="font-size:30px; margin:0 0 6px;">注册 QQ 邮箱账号</h2>
+      <p style="font-size:15.5px; color:#42536a; margin:0 0 20px;">填写 QQ 邮箱与密码即可创建，头像可以在这一步就用本地图片上传。</p>
+
+      <div style="display:grid; gap:20px; grid-template-columns:1fr;" class="reg-grid">
+        <div>
+          <div style="text-align:center;">
+            <img id="regAvatar" alt="注册头像预览" class="avatar-ring" style="width:102px; height:102px; border-radius:26px; object-fit:cover; margin:0 auto 10px; display:block;">
+            <button class="btn btn-soft" data-act="avatar:pick:reg" style="padding:9px 15px; font-size:14.5px;">
+              <svg viewBox="0 0 24 24" class="w-[17px] h-[17px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 16V5"/><path d="m7 10 5-5 5 5"/><path d="M4 19h16"/></svg>
+              上传本地图片
+            </button>
+            <p style="font-size:12.5px; color:rgb(var(--muted)); margin:9px 0 0;">支持 JPG / PNG / WebP，自动裁成方形</p>
+          </div>
+          <div style="margin-top:16px; padding:13px 14px; border-radius:14px; background:rgba(var(--brand),.08); font-size:13.5px; color:#2c4257; line-height:1.7;">
+            <strong>为什么是 QQ 邮箱？</strong><br>
+            注册后邮箱就是你的唯一账号名，可用于登录、找回与账号区分。
+          </div>
+        </div>
+
+        <form id="regForm" novalidate>
+          <label style="display:block; font-size:14px; font-weight:600; margin-bottom:7px;" for="regEmail">QQ 邮箱</label>
+          <input id="regEmail" class="field" type="email" inputmode="email" placeholder="例如 10001@qq.com 或 name@foxmail.com">
+          <div id="regEmailErr" style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;"></div>
+
+          <label style="display:block; font-size:14px; font-weight:600; margin:6px 0 7px;" for="regNick">昵称</label>
+          <input id="regNick" class="field" type="text" maxlength="16" placeholder="2–16 个字符">
+          <div id="regNickErr" style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;"></div>
+
+          <label style="display:block; font-size:14px; font-weight:600; margin:6px 0 7px;" for="regPwd">设置密码</label>
+          <input id="regPwd" class="field" type="password" placeholder="至少 6 位，建议字母加数字">
+          <div style="margin:9px 0 0;">
+            <div class="bar"><i id="pwBar" style="width:0%"></i></div>
+            <div id="pwHint" style="font-size:12.5px; color:rgb(var(--muted)); margin-top:6px;">密码强度：—</div>
+          </div>
+          <div id="regPwdErr" style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;"></div>
+
+          <label style="display:block; font-size:14px; font-weight:600; margin:6px 0 7px;" for="regPwd2">确认密码</label>
+          <input id="regPwd2" class="field" type="password" placeholder="再输入一次">
+          <div id="regPwd2Err" style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;"></div>
+
+          <label style="display:flex; align-items:flex-start; gap:9px; font-size:14px; color:#42536a; margin:6px 0 18px; cursor:pointer;">
+            <input id="regAgree" type="checkbox" style="width:17px;height:17px;margin-top:3px;accent-color:rgb(var(--brand-deep));">
+            <span>我已阅读并同意《云洲空间使用说明》，账号与上传内容均保存在本机浏览器中。</span>
+          </label>
+          <div id="regAgreeErr" style="font-size:12.5px; color:#dc2626; min-height:18px; margin:-12px 0 8px;"></div>
+
+          <button class="btn btn-primary" type="submit" style="width:100%; padding:13px; font-size:16px;">创建账号</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 首页 ================= -->
+<section id="view-home" class="view">
+  <div class="sizer" style="padding-top:26px; padding-bottom:52px;">
+
+    <div class="card rise" style="padding:0; overflow:hidden;">
+      <div style="display:grid; grid-template-columns:1fr;" class="hero-grid">
+        <div style="padding:26px 24px;">
+          <span class="chip" id="heroChip">欢迎回来</span>
+          <h2 class="serif" id="heroTitle" style="font-size:clamp(26px,4.4vw,40px); line-height:1.1; margin:14px 0 10px;">今天想上传点什么？</h2>
+          <p style="font-size:16px; color:#42536a; margin:0 0 18px; max-width:460px;">图片与视频都能直接从本地设备上传，上传完成后可随时在个人中心更换头像、整理媒体。</p>
+          <div style="display:flex; flex-wrap:wrap; gap:11px;">
+            <button class="btn btn-primary" data-act="media:pick-image" style="padding:12px 20px; font-size:15.5px;">
+              <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-4.5 3.5 3L16 13l4 4"/></svg>
+              上传图片
+            </button>
+            <button class="btn btn-primary" data-act="media:pick-video" style="padding:12px 20px; font-size:15.5px; background:linear-gradient(135deg,#ff8a4c,#f2612c); box-shadow:0 10px 22px -12px rgba(242,97,44,.9);">
+              <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg>
+              上传视频
+            </button>
+            <button class="btn btn-ghost" data-act="nav:upload" style="padding:12px 18px; font-size:15.5px;">进入上传中心</button>
+          </div>
+        </div>
+        <div style="position:relative; min-height:180px; background:linear-gradient(135deg, rgba(var(--brand),.16), rgba(255,109,58,.12));">
+          <img src="http://img1.baidu.com/it/u=894994411,1781797611&fm=253&fmt=auto&app=120&f=JPEG?w=1282&h=800" alt="云端媒体空间示意" loading="lazy" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+          <div style="position:absolute; inset:0; background:linear-gradient(120deg, rgba(8,26,44,.05), rgba(8,26,44,.42));"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="kpiRow" class="stagger kpi-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:22px;"></div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin:34px 0 14px; flex-wrap:wrap;">
+      <div>
+        <h3 class="serif" style="font-size:25px; margin:0;">媒体广场</h3>
+        <p style="font-size:14.5px; color:rgb(var(--muted)); margin:4px 0 0;">本机所有账号上传的图片与视频都汇聚在这里</p>
+      </div>
+      <div style="display:flex; gap:9px;">
+        <button class="tabbtn" data-act="ui:filter:all" aria-pressed="true">全部</button>
+        <button class="tabbtn" data-act="ui:filter:image" aria-pressed="false">只看图片</button>
+        <button class="tabbtn" data-act="ui:filter:video" aria-pressed="false">只看视频</button>
+      </div>
+    </div>
+    <div id="gallery" style="display:grid; grid-template-columns:repeat(2,1fr); gap:14px;" class="gal-grid"></div>
+
+    <h3 class="serif" style="font-size:25px; margin:38px 0 14px;">精选内容</h3>
+    <div id="samples" style="display:grid; grid-template-columns:repeat(2,1fr); gap:14px;" class="gal-grid"></div>
+
+    <h3 class="serif" style="font-size:25px; margin:38px 0 14px;">这里能做什么</h3>
+    <div class="stagger feat-grid" style="display:grid; grid-template-columns:1fr; gap:14px;"></div>
+
+    <h3 class="serif" style="font-size:25px; margin:38px 0 14px;">常见问题</h3>
+    <div style="display:grid; gap:11px;">
+      <details class="faq"><summary>注册时一定要用 QQ 邮箱吗？</summary><div class="ans">注册账号时邮箱格式需要是 QQ 邮箱（<span class="mono">数字@qq.com</span>）或 Foxmail 邮箱（<span class="mono">name@foxmail.com</span>），两者同属一个邮箱体系，可以互相替代使用。</div></details>
+      <details class="faq"><summary>上传的图片和视频存在哪里？</summary><div class="ans">账号信息保存在浏览器本地存储中，图片与视频以二进制文件形式保存在浏览器的本地数据库中。换浏览器或清理浏览器数据后内容会一并清除，重要素材请自行备份。</div></details>
+      <details class="faq"><summary>同一台设备可以有几个账号？</summary><div class="ans">可以注册多个。在「账号管理」里能看到本机注册过的全部账号，点击任意一个即可直接切换，无需重新输入密码；也可以随时添加新账号。</div></details>
+      <details class="faq"><summary>头像可以用手机相册里的照片吗？</summary><div class="ans">可以。点击头像区域选择本地图片，系统会自动居中裁成方形并压缩到合适尺寸，注册时和登录后都能更换。</div></details>
+      <details class="faq"><summary>支持多大的视频？</summary><div class="ans">单个视频建议不超过 300 MB，单个图片不超过 20 MB。上传过程会显示真实进度，完成后立刻可以播放。</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 上传中心 ================= -->
+<section id="view-upload" class="view">
+  <div class="sizer" style="padding-top:28px; padding-bottom:52px; max-width:1010px;">
+    <h2 class="serif rise" style="font-size:31px; margin:0 0 6px;">上传中心</h2>
+    <p class="rise" style="font-size:15.5px; color:#42536a; margin:0 0 20px;">把本地图片或视频拖进来，或者点击选择文件。上传完成后会自动出现在媒体广场与个人中心。</p>
+
+    <div style="display:grid; grid-template-columns:1fr; gap:16px;" class="up-grid">
+      <div class="drop rise" id="dropImage" data-kind="image" style="padding:24px; text-align:center;">
+        <div style="width:58px;height:58px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 12px 24px -16px rgba(15,23,42,.6);">
+          <svg viewBox="0 0 24 24" class="w-[28px] h-[28px] shrink-0" fill="none" stroke="rgb(var(--brand-deep))" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-4.5 3.5 3L16 13l4 4"/></svg>
+        </div>
+        <h4 style="font-size:18px; margin:0 0 5px;">上传图片</h4>
+        <p style="font-size:14.5px; color:rgb(var(--muted)); margin:0 0 14px;">JPG / PNG / WebP / GIF，单个不超过 20 MB，可多选</p>
+        <button class="btn btn-primary" data-act="media:pick-image" style="padding:11px 20px;">选择本地图片</button>
+      </div>
+
+      <div class="drop rise" id="dropVideo" data-kind="video" style="padding:24px; text-align:center;">
+        <div style="width:58px;height:58px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 12px 24px -16px rgba(15,23,42,.6);">
+          <svg viewBox="0 0 24 24" class="w-[28px] h-[28px] shrink-0" fill="none" stroke="#f2612c" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg>
+        </div>
+        <h4 style="font-size:18px; margin:0 0 5px;">上传视频</h4>
+        <p style="font-size:14.5px; color:rgb(var(--muted)); margin:0 0 14px;">MP4 / WebM / MOV，单个不超过 300 MB，可多选</p>
+        <button class="btn btn-primary" data-act="media:pick-video" style="padding:11px 20px; background:linear-gradient(135deg,#ff8a4c,#f2612c); box-shadow:0 10px 22px -12px rgba(242,97,44,.9);">选择本地视频</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:18px; margin-top:20px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <h4 style="font-size:17px; margin:0;">上传队列</h4>
+        <button class="btn btn-ghost" data-act="ui:clear-queue" style="padding:8px 13px; font-size:14px;">清空已完成的记录</button>
+      </div>
+      <div id="queueList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+
+    <div style="margin-top:20px; padding:15px 17px; border-radius:16px; background:rgba(var(--brand),.08); font-size:14px; color:#2c4257; line-height:1.75;">
+      <strong>使用提示</strong><br>
+      1. 文件读取与保存都在本机完成，不会上传到任何服务器。<br>
+      2. 上传大视频时请保持页面打开，进度条会显示真实读取进度。<br>
+      3. 上传完成后可在「个人中心 → 我的媒体」删除或整理。
+    </div>
+  </div>
+</section>
+
+<!-- ================= 个人中心 ================= -->
+<section id="view-mine" class="view">
+  <div class="sizer" style="padding-top:28px; padding-bottom:52px;">
+    <div class="card rise" style="padding:22px; display:grid; gap:20px; grid-template-columns:1fr;" id="mineHeader">
+      <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+        <div style="position:relative;">
+          <img id="mineAvatar" alt="我的头像" class="avatar-ring" style="width:110px;height:110px;border-radius:28px;object-fit:cover;">
+          <button class="btn btn-primary" data-act="avatar:pick:mine" title="更换头像" style="position:absolute; right:-6px; bottom:-6px; width:40px; height:40px; border-radius:13px; padding:0; border:3px solid #fff;">
+            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>
+          </button>
+        </div>
+        <div style="min-width:0; flex:1;">
+          <div style="display:flex; align-items:center; gap:9px; flex-wrap:wrap;">
+            <h2 class="serif" id="mineName" style="font-size:29px; margin:0;">—</h2>
+            <span class="chip" id="mineUid">ID</span>
+          </div>
+          <p id="mineMail" style="font-size:15px; color:#42536a; margin:6px 0 8px;">—</p>
+          <p id="mineSign" style="font-size:15px; color:rgb(var(--muted)); margin:0; max-width:560px;">这个人很低调，还没有填写简介。</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-soft" data-act="avatar:pick:mine" style="padding:11px 16px;">更换头像</button>
+          <button class="btn btn-ghost" data-act="nav:accounts" style="padding:11px 16px;">切换账号</button>
+        </div>
+      </div>
+      <div class="stagger kpi-grid" id="mineStats" style="display:grid; grid-template-columns:repeat(2,1fr); gap:12px;"></div>
+    </div>
+
+    <div style="display:flex; gap:9px; margin:22px 0 14px; flex-wrap:wrap;" role="tablist">
+      <button class="tabbtn" role="tab" data-act="ui:mine-tab:media" aria-selected="true">我的媒体</button>
+      <button class="tabbtn" role="tab" data-act="ui:mine-tab:profile" aria-selected="false">资料设置</button>
+      <button class="tabbtn" role="tab" data-act="ui:mine-tab:safe" aria-selected="false">账号安全</button>
+    </div>
+
+    <div id="minePanelMedia" class="panel on">
+      <div id="mineGallery" style="display:grid; grid-template-columns:repeat(2,1fr); gap:14px;" class="gal-grid"></div>
+    </div>
+
+    <div id="minePanelProfile" class="panel">
+      <div class="card" style="padding:22px; max-width:620px;">
+        <h4 style="font-size:18px; margin:0 0 16px;">编辑个人资料</h4>
+        <label style="display:block; font-size:14px; font-weight:600; margin-bottom:7px;" for="profNick">昵称</label>
+        <input id="profNick" class="field" type="text" maxlength="16">
+        <div style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;" id="profNickErr"></div>
+        <label style="display:block; font-size:14px; font-weight:600; margin:6px 0 7px;" for="profSign">个人简介</label>
+        <textarea id="profSign" class="field" rows="3" maxlength="60" placeholder="一句话介绍自己（最多 60 字）"></textarea>
+        <div style="font-size:12.5px; color:rgb(var(--muted)); margin-top:5px;"><span id="profSignCount">0</span>/60</div>
+        <label style="display:block; font-size:14px; font-weight:600; margin:14px 0 7px;">QQ 邮箱（账号名，不可修改）</label>
+        <input id="profMail" class="field" type="text" disabled style="background:#f3f7fb; color:#64748b;">
+        <div style="display:flex; gap:10px; margin-top:18px;">
+          <button class="btn btn-primary" data-act="mine:save" style="padding:12px 22px;">保存修改</button>
+          <button class="btn btn-ghost" data-act="mine:reset" style="padding:12px 18px;">重置</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="minePanelSafe" class="panel">
+      <div style="display:grid; grid-template-columns:1fr; gap:16px; max-width:760px;" class="safe-grid">
+        <div class="card" style="padding:22px;">
+          <h4 style="font-size:18px; margin:0 0 6px;">修改密码</h4>
+          <p style="font-size:14px; color:rgb(var(--muted)); margin:0 0 14px;">修改后请牢记新密码，本机账号记录不会受影响。</p>
+          <label style="display:block; font-size:14px; font-weight:600; margin-bottom:7px;" for="oldPwd">当前密码</label>
+          <input id="oldPwd" class="field" type="password" placeholder="请输入当前密码">
+          <div style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;" id="oldPwdErr"></div>
+          <label style="display:block; font-size:14px; font-weight:600; margin:6px 0 7px;" for="newPwd">新密码</label>
+          <input id="newPwd" class="field" type="password" placeholder="至少 6 位">
+          <div style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;" id="newPwdErr"></div>
+          <label style="display:block; font-size:14px; font-weight:600; margin:6px 0 7px;" for="newPwd2">确认新密码</label>
+          <input id="newPwd2" class="field" type="password" placeholder="再输入一次新密码">
+          <div style="font-size:12.5px; color:#dc2626; min-height:18px; margin-top:5px;" id="newPwd2Err"></div>
+          <button class="btn btn-primary" data-act="mine:change-pwd" style="margin-top:14px; padding:12px 22px;">确认修改</button>
+        </div>
+        <div class="card" style="padding:22px;">
+          <h4 style="font-size:18px; margin:0 0 6px;">登录与账号</h4>
+          <div id="safeInfo" style="display:flex; flex-direction:column; gap:11px; margin-top:12px;"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+            <button class="btn btn-soft" data-act="nav:accounts" style="padding:11px 17px;">前往账号管理</button>
+            <button class="btn btn-danger" data-act="account:logout" style="padding:11px 17px;">退出当前账号</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 账号管理 ================= -->
+<section id="view-accounts" class="view">
+  <div class="sizer" style="padding-top:28px; padding-bottom:52px; max-width:1010px;">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+      <div>
+        <h2 class="serif rise" style="font-size:31px; margin:0 0 6px;">账号管理</h2>
+        <p class="rise" style="font-size:15.5px; color:#42536a; margin:0;">本机注册过的账号都在这里，点击「切换到此账号」即可直接进入。</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" data-act="nav:register" style="padding:12px 19px;">添加新账号</button>
+        <button class="btn btn-danger" data-act="account:logout" style="padding:12px 18px;">退出登录</button>
+      </div>
+    </div>
+
+    <div id="acctList" class="stagger acct-grid" style="display:grid; grid-template-columns:1fr; gap:14px; margin-top:22px;"></div>
+
+    <div class="card" style="padding:20px; margin-top:22px;">
+      <h4 style="font-size:17px; margin:0 0 12px;">账号与数据说明</h4>
+      <div style="display:grid; grid-template-columns:1fr; gap:12px;" class="note-grid">
+        <div style="padding:14px; border-radius:14px; background:rgba(var(--brand),.08); font-size:14.5px; color:#2c4257;">
+          <strong>切换账号</strong><br>切换后媒体广场、个人中心都会立刻切换到该账号的视角，原账号的数据不会丢失。
+        </div>
+        <div style="padding:14px; border-radius:14px; background:rgba(255,109,58,.1); font-size:14.5px; color:#7c3a1a;">
+          <strong>删除账号</strong><br>删除会连同该账号上传的全部图片与视频一起清除，且无法恢复，请谨慎操作。
+        </div>
+        <div style="padding:14px; border-radius:14px; background:rgba(16,185,129,.1); font-size:14.5px; color:#065f46;">
+          <strong>数据位置</strong><br>所有账号与媒体数据都保存在当前浏览器中，不会上传到外部服务器。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer style="position:relative; z-index:1; border-top:1px solid rgba(15,23,42,.08); background:rgba(255,255,255,.6); backdrop-filter:blur(10px);">
+  <div class="sizer" style="padding:22px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <p style="font-size:13.5px; color:rgb(var(--muted)); margin:0;">云洲空间 · 图片与视频的本地私人空间 · 账号数据仅存于本机浏览器</p>
+    <p style="font-size:13.5px; color:rgb(var(--muted)); margin:0;">注册与登录使用 QQ 邮箱格式校验</p>
+  </div>
+</footer>
+
+<!-- ================= 模态层 ================= -->
+<div id="modalMask" class="modal-mask" data-act="ui:mask-close">
+  <div id="modalBox" class="modal-box" data-stop="1"></div>
+</div>
+
+<input type="file" id="pickImageInput" accept="image/*" multiple hidden>
+<input type="file" id="pickVideoInput" accept="video/*" multiple hidden>
+<input type="file" id="pickAvatarInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+
+<style>
+  @media (min-width: 900px){
+    .lg-grid{ grid-template-columns: 1.05fr .95fr !important; align-items:start; }
+    .reg-grid{ grid-template-columns: 260px 1fr !important; align-items:start; }
+    .hero-grid{ grid-template-columns: 1.25fr .75fr !important; }
+    .kpi-grid{ grid-template-columns: repeat(4,1fr) !important; }
+    .gal-grid{ grid-template-columns: repeat(3,1fr) !important; }
+    .feat-grid{ grid-template-columns: repeat(3,1fr) !important; }
+    .up-grid{ grid-template-columns: repeat(2,1fr) !important; }
+    .acct-grid{ grid-template-columns: repeat(2,1fr) !important; }
+    .note-grid{ grid-template-columns: repeat(3,1fr) !important; }
+    .safe-grid{ grid-template-columns: 1fr 1fr !important; }
+    #mineHeader{ grid-template-columns: 1fr !important; }
+  }
+  @media (min-width: 1180px){
+    .gal-grid{ grid-template-columns: repeat(4,1fr) !important; }
+  }
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ==================== 基础工具 ==================== */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const nid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const pad2 = n => String(n).padStart(2, '0');
+
+  function hashPwd(pwd){
+    const s = 'yz$' + pwd + '$2026';
+    let h1 = 0x811c9dc5, h2 = 0x1000193;
+    for (let i = 0; i < s.length; i++){
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = Math.imul(h2 + c + i, 2246822519) >>> 0;
+    }
+    return (h1.toString(16) + h2.toString(16)).padStart(16, '0');
+  }
+  function fmtSize(n){
+    if (!n) return '0 B';
+    const u = ['B','KB','MB','GB']; let i = 0, v = n;
+    while (v >= 1024 && i < u.length - 1){ v /= 1024; i++; }
+    return (i === 0 ? v : v.toFixed(1)) + ' ' + u[i];
+  }
+  function fmtTime(ts){
+    if (!ts) return '—';
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fromNow(ts){
+    if (!ts) return '从未';
+    const diff = Date.now() - ts;
+    if (diff < 60000) return '刚刚';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+    if (diff < 604800000) return Math.floor(diff / 86400000) + ' 天前';
+    return fmtTime(ts);
+  }
+  function dur(sec){
+    if (!sec || !isFinite(sec)) return '—';
+    const s = Math.round(sec);
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+  function defaultAvatar(name){
+    const ch = (name || '?').trim().charAt(0).toUpperCase() || '?';
+    let hue = 0; const src = name || 'x';
+    for (let i = 0; i < src.length; i++) hue += src.charCodeAt(i);
+    hue = hue % 360;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="hsl(' + hue + ',78%,58%)"/>' +
+      '<stop offset="1" stop-color="hsl(' + ((hue + 42) % 360) + ',82%,44%)"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="240" height="240" fill="url(#g)"/>' +
+      '<text x="120" y="128" font-size="116" font-family="sans-serif" fill="#ffffff" ' +
+      'text-anchor="middle" dominant-baseline="middle">' + ch + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  /* ==================== 提示与模态 ==================== */
+  function toast(msg, type){
+    const root = $('#toastRoot');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => { el.style.transition = 'opacity .3s, transform .3s'; el.style.opacity = '0'; el.style.transform = 'translateY(-8px)'; }, 2400);
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
+  }
+  function openModal(html){
+    const box = $('#modalBox');
+    box.innerHTML = html;
+    const mask = $('#modalMask');
+    mask.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(){
+    $('#modalMask').classList.remove('on');
+    $('#modalBox').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  let confirmResolve = null;
+  function askConfirm(title, desc, okText){
+    return new Promise(resolve => {
+      confirmResolve = resolve;
+      openModal(
+        '<div style="padding:22px;">' +
+        '<h4 style="font-size:19px; margin:0 0 8px;">' + esc(title) + '</h4>' +
+        '<p style="font-size:15px; color:#42536a; margin:0 0 20px; line-height:1.7;">' + desc + '</p>' +
+        '<div style="display:flex; gap:10px; justify-content:flex-end;">' +
+        '<button class="btn btn-ghost" data-act="ui:cancel" style="padding:11px 18px;">取消</button>' +
+        '<button class="btn" data-act="ui:ok" style="padding:11px 20px; background:#dc2626; color:#fff;">' + esc(okText || '确定') + '</button>' +
+        '</div></div>'
+      );
+    });
+  }
+
+  /* ==================== 账号存储 ==================== */
+  const LS_USERS = 'yunzhou.users.v1';
+  const LS_SESSION = 'yunzhou.session.v1';
+
+  const Store = {
+    users: [],
+    sessionUid: null,
+    load(){
+      try { const raw = localStorage.getItem(LS_USERS); this.users = raw ? JSON.parse(raw) : []; } catch (e){ this.users = []; }
+      if (!Array.isArray(this.users)) this.users = [];
+      try { this.sessionUid = localStorage.getItem(LS_SESSION) || null; } catch (e){ this.sessionUid = null; }
+    },
+    saveUsers(){ try { localStorage.setItem(LS_USERS, JSON.stringify(this.users)); } catch (e){ toast('本地存储空间不足，账号信息未能保存', 'err'); } },
+    saveSession(){ try { if (this.sessionUid) localStorage.setItem(LS_SESSION, this.sessionUid); else localStorage.removeItem(LS_SESSION); } catch (e){} },
+    current(){ return this.users.find(u => u.uid === this.sessionUid) || null; },
+    findByEmail(email){ const e = String(email || '').trim().toLowerCase(); return this.users.find(u => u.email.toLowerCase() === e) || null; },
+    findByUid(uid){ return this.users.find(u => u.uid === uid) || null; }
+  };
+
+  /* ==================== 媒体存储（IndexedDB，失败降级内存） ==================== */
+  const Media = {
+    db: null, mem: [], useMem: false, urlCache: new Map(),
+    open(){
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('no idb'));
+        const req = indexedDB.open('yunzhou-media', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('files')){
+            const st = db.createObjectStore('files', { keyPath: 'id' });
+            st.createIndex('uid', 'uid', { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('idb error'));
+        setTimeout(() => reject(new Error('idb timeout')), 4000);
+      });
+    },
+    async init(){
+      try { this.db = await this.open(); }
+      catch (e){ this.useMem = true; this.db = null; }
+    },
+    tx(mode){ return this.db.transaction('files', mode).objectStore('files'); },
+    put(item){
+      if (this.useMem){ this.mem = this.mem.filter(m => m.id !== item.id).concat([item]); return Promise.resolve(item); }
+      return new Promise((resolve, reject) => {
+        const r = this.tx('readwrite').put(item);
+        r.onsuccess = () => resolve(item); r.onerror = () => reject(r.error);
+      });
+    },
+    all(){
+      if (this.useMem) return Promise.resolve(this.mem.slice());
+      return new Promise((resolve, reject) => {
+        const out = [];
+        const r = this.tx('readonly').openCursor();
+        r.onsuccess = e => {
+          const c = e.target.result;
+          if (c){ out.push(c.value); c.continue(); } else resolve(out);
+        };
+        r.onerror = () => reject(r.error);
+      });
+    },
+    remove(id){
+      this.revoke(id);
+      this.revoke(id + '_cover');
+      if (this.useMem){ this.mem = this.mem.filter(m => m.id !== id); return Promise.resolve(); }
+      return new Promise((resolve, reject) => {
+        const r = this.tx('readwrite').delete(id);
+        r.onsuccess = () => resolve(); r.onerror = () => reject(r.error);
+      });
+    },
+    async removeByUid(uid){
+      const list = (await this.all()).filter(m => m.uid === uid);
+      for (const m of list) await this.remove(m.id);
+    },
+    url(item){
+      const key = item.id;
+      if (this.urlCache.has(key)){
+        const c = this.urlCache.get(key);
+        if (c.size === item.size) return c.url;
+        URL.revokeObjectURL(c.url);
+      }
+      if (!item.blob) return '';
+      const url = URL.createObjectURL(item.blob);
+      this.urlCache.set(key, { url: url, size: item.size });
+      return url;
+    },
+    revoke(id){
+      const c = this.urlCache.get(id);
+      if (c){ try { URL.revokeObjectURL(c.url); } catch (e){} this.urlCache.delete(id); }
+    }
+  };
+
+  /* ==================== 页面状态 ==================== */
+  const State = {
+    route: 'view-login',
+    galleryFilter: 'all',
+    mineTab: 'media',
+    allMedia: [],
+    regAvatarData: '',
+    pendingAvatarTarget: 'reg'
+  };
+
+  const SAMPLES = [
+    { title: '洱海的清晨', owner: '云洲精选', kind: 'image', url: 'http://img1.baidu.com/it/u=894994411,1781797611&fm=253&fmt=auto&app=120&f=JPEG?w=1282&h=800', tag: '旅行摄影' },
+    { title: '城市夜色', owner: '云洲精选', kind: 'image', url: 'http://img0.baidu.com/it/u=3384365252,3499610649&fm=253&fmt=auto&app=120&f=JPEG?w=1068&h=800', tag: '城市风光' },
+    { title: '一杯拿铁的午后', owner: '云洲精选', kind: 'image', url: 'http://img1.baidu.com/it/u=2060293941,2904893000&fm=253&fmt=auto&app=120&f=JPEG?w=904&h=800', tag: '生活纪实' },
+    { title: '雪山下的徒步路', owner: '云洲精选', kind: 'image', url: 'http://img2.baidu.com/it/u=507304002,54806903&fm=253&fmt=auto&app=138&f=JPEG?w=762&h=500', tag: '户外记录' }
+  ];
+
+  /* ==================== 校验规则 ==================== */
+  const RE_QQ = /^(?:[1-9]\d{4,11}|[A-Za-z][A-Za-z0-9._-]{1,19})@(?:qq|foxmail)\.com$/i;
+  function setErr(input, box, msg){
+    if (box) box.textContent = msg || '';
+    if (input) input.classList.toggle('err', !!msg);
+    return !msg;
+  }
+  function pwdStrength(p){
+    let s = 0;
+    if (p.length >= 6) s++;
+    if (p.length >= 10) s++;
+    if (/[A-Za-z]/.test(p) && /\d/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    return Math.min(s, 4);
+  }
+
+  /* ==================== 路由 ==================== */
+  function route(view){
+    const target = document.getElementById(view) ? view : 'view-login';
+    State.route = target;
+    $$('.view').forEach(v => v.classList.remove('active'));
+    const el = document.getElementById(target);
+    el.classList.add('active');
+    el.classList.remove('rise'); void el.offsetWidth; el.classList.add('rise');
+    const logged = !!Store.current();
+    $('#topbar').style.display = logged ? 'block' : 'none';
+    $('#mainNav').style.display = logged ? 'flex' : 'none';
+    $('#userZone').style.display = logged ? 'block' : 'none';
+    $('#userMenu').classList.remove('on');
+    $$('#mainNav .navlink').forEach(b => {
+      const map = { 'nav:home':'view-home', 'nav:upload':'view-upload', 'nav:mine':'view-mine', 'nav:accounts':'view-accounts' };
+      b.classList.toggle('on', map[b.getAttribute('data-act')] === target);
+    });
+    if (!logged && ['view-home','view-upload','view-mine','view-accounts'].indexOf(target) >= 0){
+      route('view-login'); toast('请先登录后再访问该页面', 'warn'); return;
+    }
+    try { history.replaceState(null, '', '#/' + target.replace('view-', '')); } catch (e){}
+    if (logged){ renderUserChrome(); renderHome(); renderMine(); renderAccounts(); }
+    else { renderLanding(); renderQuickLogin(); }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* ==================== 登录页渲染 ==================== */
+  async function renderLanding(){
+    const media = await Media.all();
+    const imgN = media.filter(m => m.kind === 'image').length;
+    const vidN = media.filter(m => m.kind === 'video').length;
+    const stats = [
+      { v: Store.users.length, l: '本机账号' },
+      { v: imgN, l: '已存图片' },
+      { v: vidN, l: '已存视频' }
+    ];
+    $('#landingStats').innerHTML = stats.map(s =>
+      '<div class="card" style="padding:14px;">' +
+      '<div class="kpi" style="font-size:27px; color:rgb(var(--brand-deep));">' + s.v + '</div>' +
+      '<div style="font-size:13px; color:rgb(var(--muted));">' + s.l + '</div></div>'
+    ).join('');
+  }
+  function renderQuickLogin(){
+    const box = $('#quickList');
+    if (!Store.users.length){
+      box.innerHTML = '<div style="padding:16px; border-radius:14px; background:rgba(15,23,42,.04); font-size:14.5px; color:rgb(var(--muted)); text-align:center;">这台设备还没有注册过账号，先注册一个吧。</div>';
+      return;
+    }
+    box.innerHTML = Store.users.map(u =>
+      '<button class="acct-row" data-act="account:switch:' + u.uid + '" style="border:1px solid rgba(15,23,42,.09); padding:11px;">' +
+      '<img src="' + u.avatar + '" alt="" style="width:42px;height:42px;border-radius:13px;object-fit:cover;">' +
+      '<span style="flex:1; min-width:0;"><span class="nm">' + esc(u.nick) + '</span><br><span class="em">' + esc(u.email) + '</span></span>' +
+      '<span style="font-size:12.5px; color:rgb(var(--brand-deep)); font-weight:700;">进入</span>' +
+      '</button>'
+    ).join('');
+  }
+
+  /* ==================== 顶栏用户区 ==================== */
+  function renderUserChrome(){
+    const u = Store.current(); if (!u) return;
+    $('#navAvatar').src = u.avatar;
+    $('#navName').textContent = u.nick;
+    $('#menuAvatar').src = u.avatar;
+    $('#menuName').textContent = u.nick;
+    $('#menuMail').textContent = u.email;
+  }
+
+  /* ==================== 首页渲染 ==================== */
+  function kpiCard(label, value, unit, tone){
+    const color = tone === 'warm' ? '#f2612c' : 'rgb(var(--brand-deep))';
+    return '<div class="card" style="padding:16px;">' +
+      '<div style="font-size:13px; color:rgb(var(--muted)); font-weight:600;">' + label + '</div>' +
+      '<div class="kpi" style="font-size:30px; color:' + color + '; margin-top:4px;">' + value +
+      '<span style="font-size:14px; font-weight:600; margin-left:5px; color:rgb(var(--muted));">' + unit + '</span></div>' +
+      '</div>';
+  }
+  async function renderHome(){
+    const u = Store.current(); if (!u) return;
+    State.allMedia = await Media.all();
+    const mine = State.allMedia.filter(m => m.uid === u.uid);
+    const myImg = mine.filter(m => m.kind === 'image');
+    const myVid = mine.filter(m => m.kind === 'video');
+    const totalSize = mine.reduce((a, m) => a + (m.size || 0), 0);
+
+    $('#heroChip').textContent = '你好，' + u.nick;
+    const hour = new Date().getHours();
+    const greet = hour < 6 ? '夜深了' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 19 ? '下午好' : '晚上好';
+    $('#heroTitle').textContent = greet + '，今天想上传点什么？';
+
+    $('#kpiRow').innerHTML =
+      kpiCard('我的图片', myImg.length, '张') +
+      kpiCard('我的视频', myVid.length, '个', 'warm') +
+      kpiCard('已用空间', fmtSize(totalSize).split(' ')[0], fmtSize(totalSize).split(' ')[1] || 'B') +
+      kpiCard('本机账号', Store.users.length, '个');
+
+    const list = State.galleryFilter === 'all' ? State.allMedia : State.allMedia.filter(m => m.kind === State.galleryFilter);
+    const box = $('#gallery');
+    if (!list.length){
+      box.innerHTML = '<div class="card" style="padding:30px 20px; text-align:center; grid-column:1/-1;">' +
+        '<p style="font-size:16px; font-weight:600; margin:0 0 6px;">还没有上传任何内容</p>' +
+        '<p style="font-size:14.5px; color:rgb(var(--muted)); margin:0 0 16px;">上传第一张图片或第一个视频，它会立刻出现在这里。</p>' +
+        '<button class="btn btn-primary" data-act="media:pick-image" style="padding:11px 20px;">上传图片</button></div>';
+    } else {
+      box.innerHTML = list.slice().sort((a, b) => b.createdAt - a.createdAt).map(mediaTile).join('');
+    }
+
+    $('#samples').innerHTML = SAMPLES.map(s =>
+      '<div class="media-tile" style="aspect-ratio:4/3;">' +
+      '<img src="' + s.url + '" alt="' + esc(s.title) + '" loading="lazy">' +
+      '<div class="veil"><div style="font-size:15px; font-weight:700;">' + esc(s.title) + '</div>' +
+      '<div style="font-size:12.5px; opacity:.85;">' + esc(s.tag) + ' · ' + esc(s.owner) + '</div></div>' +
+      '</div>'
+    ).join('');
+
+    const feats = [
+      { t: '本地图片上传', d: '头像与图片都从本地选择，读取后立即在页面预览，不经过任何服务器。', i: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-4.5 3.5 3L16 13l4 4"/>' },
+      { t: '视频直接播放', d: '上传的视频会记录时长与分辨率，点击即可在页面内播放，无需下载。', i: '<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/>' },
+      { t: '多账号一键切换', d: '同一台设备可注册多个 QQ 邮箱账号，在账号管理里点一下就能切换身份。', i: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 11h5m-2.5-2.5v5"/>' }
+    ];
+    $('.feat-grid').innerHTML = feats.map(f =>
+      '<div class="card" style="padding:19px;">' +
+      '<span style="display:flex; width:44px; height:44px; border-radius:14px; background:rgba(var(--brand),.12); align-items:center; justify-content:center; margin-bottom:12px;">' +
+      '<svg viewBox="0 0 24 24" class="w-[22px] h-[22px] shrink-0" fill="none" stroke="rgb(var(--brand-deep))" stroke-width="1.8" stroke-linecap="round">' + f.i + '</svg></span>' +
+      '<h4 style="font-size:17px; margin:0 0 6px;">' + f.t + '</h4>' +
+      '<p style="font-size:14.5px; color:#42536a; margin:0; line-height:1.7;">' + f.d + '</p></div>'
+    ).join('');
+  }
+
+  function mediaTile(m){
+    const u = Store.findByUid(m.uid) || { nick: '匿名', avatar: defaultAvatar('匿') };
+    const inner = m.kind === 'image'
+      ? '<img src="' + Media.url(m) + '" alt="' + esc(m.title) + '" loading="lazy">'
+      : (m.cover ? '<img src="' + Media.url({ id: m.id + '_cover', blob: m.cover, size: -1 }) + '" alt="' + esc(m.title) + '" loading="lazy">'
+                 : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe3d1,#ffd0b3);"><svg viewBox="0 0 24 24" class="w-[34px] h-[34px] shrink-0" fill="none" stroke="#f2612c" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></div>');
+    return '<div class="media-tile" style="aspect-ratio:4/3; cursor:pointer;" data-act="media:open:' + m.id + '">' + inner +
+      (m.kind === 'video' ? '<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;"><span class="pl-icon"><svg viewBox="0 0 24 24" class="w-[17px] h-[17px] shrink-0" fill="#f2612c" stroke="none"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>' : '') +
+      '<div class="veil">' +
+      '<div style="font-size:14.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(m.title) + '</div>' +
+      '<div style="display:flex; align-items:center; gap:6px; margin-top:5px; font-size:12px; opacity:.9;">' +
+      '<img src="' + u.avatar + '" alt="" style="width:18px;height:18px;border-radius:6px;object-fit:cover;">' +
+      esc(u.nick) + ' · ' + (m.kind === 'video' ? dur(m.duration) + ' · ' : '') + fmtSize(m.size) + '</div>' +
+      '</div></div>';
+  }
+
+  /* ==================== 个人中心渲染 ==================== */
+  async function renderMine(){
+    const u = Store.current(); if (!u) return;
+    $('#mineAvatar').src = u.avatar;
+    $('#mineName').textContent = u.nick;
+    $('#mineMail').textContent = u.email;
+    $('#mineUid').textContent = 'ID ' + u.uid.slice(-6).toUpperCase();
+    $('#mineSign').textContent = u.sign || '这个人很低调，还没有填写简介。';
+    $('#profNick').value = u.nick;
+    $('#profSign').value = u.sign || '';
+    $('#profMail').value = u.email;
+    $('#profSignCount').textContent = (u.sign || '').length;
+
+    const all = await Media.all();
+    const mine = all.filter(m => m.uid === u.uid);
+    const total = mine.reduce((a, m) => a + (m.size || 0), 0);
+    const stats = [
+      { l: '图片', v: mine.filter(m => m.kind === 'image').length + ' 张' },
+      { l: '视频', v: mine.filter(m => m.kind === 'video').length + ' 个' },
+      { l: '占用空间', v: fmtSize(total) },
+      { l: '注册时间', v: fmtTime(u.createdAt).slice(0, 10) }
+    ];
+    $('#mineStats').innerHTML = stats.map(s =>
+      '<div style="padding:13px 14px; border-radius:14px; background:rgba(var(--brand),.07);">' +
+      '<div style="font-size:12.5px; color:rgb(var(--muted)); font-weight:600;">' + s.l + '</div>' +
+      '<div style="font-size:19px; font-weight:700; color:rgb(var(--brand-deep)); margin-top:2px;">' + s.v + '</div></div>'
+    ).join('');
+
+    const gbox = $('#mineGallery');
+    if (!mine.length){
+      gbox.innerHTML = '<div class="card" style="padding:28px 20px; text-align:center; grid-column:1/-1;">' +
+        '<p style="font-size:16px; font-weight:600; margin:0 0 6px;">还没有属于你的媒体</p>' +
+        '<p style="font-size:14.5px; color:rgb(var(--muted)); margin:0 0 16px;">上传图片或视频后可以在这里管理。</p>' +
+        '<button class="btn btn-primary" data-act="nav:upload" style="padding:11px 20px;">前往上传中心</button></div>';
+    } else {
+      gbox.innerHTML = mine.slice().sort((a, b) => b.createdAt - a.createdAt).map(m =>
+        '<div style="position:relative;">' + mediaTile(m) +
+        '<button class="btn" data-act="media:del:' + m.id + '" title="删除" style="position:absolute; top:9px; right:9px; width:34px; height:34px; border-radius:11px; background:rgba(255,255,255,.94); color:#dc2626; padding:0; box-shadow:0 6px 16px -8px rgba(0,0,0,.5);">' +
+        '<svg viewBox="0 0 24 24" class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>' +
+        '</button></div>'
+      ).join('');
+    }
+
+    $('#safeInfo').innerHTML =
+      safeRow('注册邮箱', u.email) +
+      safeRow('账号 ID', u.uid) +
+      safeRow('最近登录', fromNow(u.lastLoginAt)) +
+      safeRow('本次登录', fromNow(u.lastLoginAt || Date.now()));
+  }
+  function safeRow(k, v){
+    return '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 13px; border-radius:13px; background:rgba(15,23,42,.035);">' +
+      '<span style="font-size:14px; color:rgb(var(--muted)); font-weight:600;">' + k + '</span>' +
+      '<span style="font-size:14.5px; font-weight:600; word-break:break-all; text-align:right;">' + esc(v) + '</span></div>';
+  }
+
+  /* ==================== 账号管理渲染 ==================== */
+  function renderAccounts(){
+    const cur = Store.current();
+    const box = $('#acctList');
+    if (!Store.users.length){
+      box.innerHTML = '<div class="card" style="padding:26px; text-align:center;">还没有账号</div>';
+      return;
+    }
+    box.innerHTML = Store.users.map(u => {
+      const on = cur && cur.uid === u.uid;
+      const mediaCount = State.allMedia.filter(m => m.uid === u.uid).length;
+      return '<div class="card" style="padding:18px;' + (on ? ' border-color:rgba(var(--brand),.55); box-shadow:0 16px 34px -22px rgba(var(--brand-deep),.9);' : '') + '">' +
+        '<div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">' +
+        '<img src="' + u.avatar + '" alt="" style="width:60px;height:60px;border-radius:18px;object-fit:cover;">' +
+        '<div style="flex:1; min-width:170px;">' +
+        '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+        '<span style="font-size:18px; font-weight:700;">' + esc(u.nick) + '</span>' +
+        (on ? '<span class="chip">当前登录</span>' : '<span class="chip chip-warm">已保存</span>') +
+        '</div>' +
+        '<div style="font-size:14px; color:#42536a; margin-top:3px;">' + esc(u.email) + '</div>' +
+        '<div style="font-size:12.5px; color:rgb(var(--muted)); margin-top:3px;">内容 ' + mediaCount + ' 项 · 最近登录 ' + fromNow(u.lastLoginAt) + '</div>' +
+        '</div>' +
+        '<div style="display:flex; gap:9px; flex-wrap:wrap;">' +
+        (on ? '' : '<button class="btn btn-primary" data-act="account:switch:' + u.uid + '" style="padding:10px 16px;">切换到此账号</button>') +
+        (on ? '<button class="btn btn-ghost" data-act="nav:mine" style="padding:10px 16px;">进入个人中心</button>' : '') +
+        '<button class="btn btn-danger" data-act="account:del:' + u.uid + '" style="padding:10px 15px;">删除</button>' +
+        '</div></div></div>';
+    }).join('');
+  }
+
+  /* ==================== 上传队列 ==================== */
+  const Queue = {
+    items: [],
+    push(name, kind){
+      const id = nid('q');
+      this.items.push({ id: id, name: name, kind: kind, progress: 0, status: '等待中' });
+      this.render();
+      return id;
+    },
+    update(id, progress, status){
+      const it = this.items.find(x => x.id === id); if (!it) return;
+      if (progress != null) it.progress = progress;
+      if (status) it.status = status;
+      this.render();
+    },
+    clearDone(){
+      this.items = this.items.filter(x => x.status !== '完成' && x.status !== '失败');
+      this.render();
+    },
+    render(){
+      const box = $('#queueList');
+      if (!box) return;
+      if (!this.items.length){
+        box.innerHTML = '<div style="padding:18px; border-radius:14px; background:rgba(15,23,42,.04); font-size:14.5px; color:rgb(var(--muted)); text-align:center;">队列为空，选择文件后这里会显示上传进度。</div>';
+        return;
+      }
+      box.innerHTML = this.items.map(it =>
+        '<div style="padding:12px 14px; border-radius:14px; border:1px solid rgba(15,23,42,.08); background:#fff;">' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">' +
+        '<span style="font-size:14.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+        (it.kind === 'video' ? '视频 · ' : '图片 · ') + esc(it.name) + '</span>' +
+        '<span style="font-size:12.5px; font-weight:700; color:' + (it.status === '失败' ? '#dc2626' : it.status === '完成' ? '#059669' : 'rgb(var(--brand-deep))') + '; flex:0 0 auto;">' + it.status + ' ' + Math.round(it.progress) + '%</span>' +
+        '</div><div class="bar"><i style="width:' + Math.round(it.progress) + '%' + (it.status === '失败' ? ';background:#dc2626' : '') + '"></i></div></div>'
+      ).join('');
+    }
+  };
+
+  /* ==================== 文件读取 ==================== */
+  function readAsDataURL(file){
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(fr.error);
+      fr.readAsDataURL(file);
+    });
+  }
+  function readWithProgress(file, onProgress){
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(fr.error);
+      fr.readAsArrayBuffer(file);
+    });
+  }
+  function loadImage(src){
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('image load failed'));
+      img.src = src;
+    });
+  }
+  function loadVideoMeta(src){
+    return new Promise(resolve => {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.muted = true;
+      v.onloadedmetadata = () => resolve({ duration: v.duration, w: v.videoWidth, h: v.videoHeight });
+      v.onerror = () => resolve({ duration: 0, w: 0, h: 0 });
+      setTimeout(() => resolve({ duration: v.duration || 0, w: v.videoWidth || 0, h: v.videoHeight || 0 }), 3000);
+      v.src = src;
+    });
+  }
+  async function makeSquareAvatar(dataUrl){
+    const img = await loadImage(dataUrl);
+    const size = 240;
+    const cv = document.createElement('canvas');
+    cv.width = size; cv.height = size;
+    const ctx = cv.getContext('2d');
+    const side = Math.min(img.width, img.height);
+    const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+    return cv.toDataURL('image/jpeg', 0.86);
+  }
+  async function makeVideoCover(blobUrl){
+    try {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      await new Promise((res, rej) => {
+        v.onloadeddata = res; v.onerror = rej;
+        setTimeout(rej, 3500);
+        v.src = blobUrl;
+      });
+      try { v.currentTime = Math.min(0.6, (v.duration || 1) / 3); } catch (e){}
+      await new Promise(res => { v.onseeked = res; setTimeout(res, 1200); });
+      const cv = document.createElement('canvas');
+      const w = v.videoWidth || 480, h = v.videoHeight || 270;
+      const scale = Math.min(1, 640 / Math.max(w, 1));
+      cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
+      cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.7);
+      const res = await fetch(dataUrl);
+      return await res.blob();
+    } catch (e){ return null; }
+  }
+
+  /* ==================== 图片上传 ==================== */
+  async function handleImageFiles(files){
+    const u = Store.current();
+    if (!u){ toast('请先登录', 'warn'); route('view-login'); return; }
+    const list = Array.prototype.slice.call(files || []).filter(f => f.type.indexOf('image/') === 0);
+    if (!list.length){ toast('请选择图片文件', 'warn'); return; }
+    let ok = 0;
+    for (const file of list){
+      const qid = Queue.push(file.name, 'image');
+      if (file.size > 20 * 1024 * 1024){ Queue.update(qid, 100, '失败'); toast('「' + file.name + '」超过 20 MB 限制', 'err'); continue; }
+      try {
+        Queue.update(qid, 2, '读取中');
+        const buf = await readWithProgress(file, p => Queue.update(qid, Math.max(2, p * 88), '读取中'));
+        Queue.update(qid, 92, '保存中');
+        const blob = new Blob([buf], { type: file.type || 'image/jpeg' });
+        const item = {
+          id: nid('m'), uid: u.uid, kind: 'image', title: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || '未命名图片',
+          name: file.name, mime: blob.type, size: file.size, blob: blob, cover: null,
+          duration: 0, width: 0, height: 0, createdAt: Date.now()
+        };
+        await Media.put(item);
+        Queue.update(qid, 100, '完成');
+        ok++;
+      } catch (e){ Queue.update(qid, 100, '失败'); }
+    }
+    await refreshAfterUpload(ok, '图片');
+  }
+
+  /* ==================== 视频上传 ==================== */
+  async function handleVideoFiles(files){
+    const u = Store.current();
+    if (!u){ toast('请先登录', 'warn'); route('view-login'); return; }
+    const list = Array.prototype.slice.call(files || []).filter(f => f.type.indexOf('video/') === 0);
+    if (!list.length){ toast('请选择视频文件', 'warn'); return; }
+    let ok = 0;
+    for (const file of list){
+      const qid = Queue.push(file.name, 'video');
+      if (file.size > 300 * 1024 * 1024){ Queue.update(qid, 100, '失败'); toast('「' + file.name + '」超过 300 MB 限制', 'err'); continue; }
+      try {
+        Queue.update(qid, 2, '读取中');
+        const buf = await readWithProgress(file, p => Queue.update(qid, Math.max(2, p * 80), '读取中'));
+        Queue.update(qid, 84, '解析中');
+        const blob = new Blob([buf], { type: file.type || 'video/mp4' });
+        const tmpUrl = URL.createObjectURL(blob);
+        const meta = await loadVideoMeta(tmpUrl);
+        const cover = await makeVideoCover(tmpUrl);
+        Queue.update(qid, 94, '保存中');
+        const item = {
+          id: nid('m'), uid: u.uid, kind: 'video', title: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || '未命名视频',
+          name: file.name, mime: blob.type, size: file.size, blob: blob, cover: cover,
+          duration: meta.duration || 0, width: meta.w || 0, height: meta.h || 0, createdAt: Date.now()
+        };
+        await Media.put(item);
+        setTimeout(() => { try { URL.revokeObjectURL(tmpUrl); } catch (e){} }, 4000);
+        Queue.update(qid, 100, '完成');
+        ok++;
+      } catch (e){ Queue.update(qid, 100, '失败'); }
+    }
+    await refreshAfterUpload(ok, '视频');
+  }
+
+  async function refreshAfterUpload(ok, label){
+    if (ok){
+      toast('成功上传 ' + ok + ' 个' + label + (Media.useMem ? '（本次会话内有效）' : ''), 'ok');
+    } else {
+      toast(label + '上传未完成，请检查文件', 'err');
+    }
+    State.allMedia = await Media.all();
+    if (State.route === 'view-home') renderHome();
+    if (State.route === 'view-mine') renderMine();
+    if (State.route === 'view-accounts') renderAccounts();
+  }
+
+  /* ==================== 头像处理 ==================== */
+  async function handleAvatarFile(file){
+    if (!file){ return; }
+    if (file.type.indexOf('image/') !== 0){ toast('请选择图片文件作为头像', 'warn'); return; }
+    if (file.size > 8 * 1024 * 1024){ toast('头像图片请控制在 8 MB 以内', 'err'); return; }
+    try {
+      const raw = await readAsDataURL(file);
+      const squared = await makeSquareAvatar(raw);
+      if (State.pendingAvatarTarget === 'reg'){
+        State.regAvatarData = squared;
+        $('#regAvatar').src = squared;
+        toast('头像已就绪，注册后即会生效', 'ok');
+      } else {
+        const u = Store.current();
+        if (!u) return;
+        u.avatar = squared;
+        Store.saveUsers();
+        renderUserChrome(); renderMine(); renderAccounts();
+        toast('头像已更新', 'ok');
+      }
+    } catch (e){ toast('这张图片无法读取，请换一张试试', 'err'); }
+  }
+
+  /* ==================== 登录 / 注册 / 切换 ==================== */
+  function doLogin(email, pwd, remember){
+    const e = String(email || '').trim().toLowerCase();
+    const u = Store.findByEmail(e);
+    if (!u) return { ok: false, field: 'email', msg: '这个邮箱还没有注册，请先注册账号' };
+    if (hashPwd(pwd) !== u.pwd) return { ok: false, field: 'pwd', msg: '密码不正确，请重新输入' };
+    u.lastLoginAt = Date.now();
+    Store.saveUsers();
+    Store.sessionUid = remember ? u.uid : u.uid;
+    Store.saveSession();
+    return { ok: true, user: u };
+  }
+  function enterSite(u, msg){
+    Store.sessionUid = u.uid; Store.saveSession();
+    renderQuickLogin();
+    route('view-home');
+    toast(msg || ('欢迎回来，' + u.nick), 'ok');
+  }
+
+  /* ==================== 媒体预览 ==================== */
+  function openMedia(id){
+    const m = State.allMedia.find(x => x.id === id);
+    if (!m) return;
+    const u = Store.findByUid(m.uid) || { nick: '匿名', avatar: defaultAvatar('匿') };
+    const url = Media.url(m);
+    const body = m.kind === 'image'
+      ? '<img src="' + url + '" alt="' + esc(m.title) + '" style="width:100%; display:block; border-radius:14px;">'
+      : '<video src="' + url + '" controls playsinline style="width:100%; display:block; border-radius:14px; background:#000; max-height:62vh;"></video>';
+    openModal(
+      '<div style="padding:16px;">' +
+      body +
+      '<div style="display:flex; align-items:center; gap:10px; margin-top:14px;">' +
+      '<img src="' + u.avatar + '" alt="" style="width:38px;height:38px;border-radius:12px;object-fit:cover;">' +
+      '<div style="min-width:0; flex:1;">' +
+      '<div style="font-size:15.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(m.title) + '</div>' +
+      '<div style="font-size:12.5px; color:rgb(var(--muted));">' + esc(u.nick) + ' · ' + fmtSize(m.size) + (m.kind === 'video' ? ' · 时长 ' + dur(m.duration) : '') + ' · ' + fmtTime(m.createdAt) + '</div>' +
+      '</div>' +
+      '<button class="btn btn-ghost" data-act="ui:modal-close" style="padding:10px 16px;">关闭</button>' +
+      '</div></div>'
+    );
+  }
+
+  /* ==================== 事件绑定 ==================== */
+  document.addEventListener('click', async function(ev){
+    const mask = ev.target.closest('#modalMask');
+    if (mask && !ev.target.closest('#modalBox')){ closeModal(); return; }
+    const el = ev.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    const parts = act.split(':');
+    const head = parts[0] + ':' + parts[1];
+
+    /* 模态开关 */
+    if (act === 'ui:modal-close' || act === 'ui:mask-close'){ closeModal(); return; }
+    if (act === 'ui:cancel'){ if (confirmResolve){ confirmResolve(false); confirmResolve = null; } closeModal(); return; }
+    if (act === 'ui:ok'){ if (confirmResolve){ confirmResolve(true); confirmResolve = null; } closeModal(); return; }
+
+    /* 导航 */
+    if (parts[0] === 'nav'){
+      const map = { 'nav:login':'view-login', 'nav:register':'view-register', 'nav:home':'view-home', 'nav:upload':'view-upload', 'nav:mine':'view-mine', 'nav:accounts':'view-accounts' };
+      if (map[act]) route(map[act]);
+      return;
+    }
+    if (act === 'ui:user-menu'){ $('#userMenu').classList.toggle('on'); return; }
+    if (act === 'ui:goto-quick'){ switchLoginMode('quick'); return; }
+    if (head === 'ui:login-mode'){ switchLoginMode(parts[2]); return; }
+    if (act === 'ui:forgot'){
+      openModal('<div style="padding:22px;"><h4 style="font-size:19px; margin:0 0 8px;">忘记密码怎么办</h4>' +
+        '<p style="font-size:15px; color:#42536a; line-height:1.75; margin:0 0 18px;">账号数据保存在本机浏览器中，无法通过邮件找回。如果这是你自己的设备，可以在「账号管理」里删除该账号后重新注册一个同名 QQ 邮箱账号；账号内的媒体内容会一并清除。</p>' +
+        '<div style="display:flex; justify-content:flex-end;"><button class="btn btn-primary" data-act="ui:modal-close" style="padding:11px 20px;">知道了</button></div></div>');
+      return;
+    }
+    if (hex2(act, 'ui:filter')){ 
+      State.galleryFilter = parts[2];
+      $$('[data-act^="ui:filter"]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-act') === act)));
+      if (State.route === 'view-home') renderHome();
+      return;
+    }
+    if (hex2(act, 'ui:mine-tab')){
+      State.mineTab = parts[2];
+      $$('[data-act^="ui:mine-tab"]').forEach(b => b.setAttribute('aria-selected', String(b.getAttribute('data-act') === act)));
+      ['media','profile','safe'].forEach(k => {
+        const p = document.getElementById('minePanel' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (p) p.classList.toggle('on', k === State.mineTab);
+      });
+      return;
+    }
+    if (act === 'ui:clear-queue'){ Queue.clearDone(); toast('已清理完成的记录', 'ok'); return; }
+
+    /* 媒体操作 */
+    if (act === 'media:pick-image'){ $('#pickImageInput').value = ''; $('#pickImageInput').click(); return; }
+    if (act === 'media:pick-video'){ $('#pickVideoInput').value = ''; $('#pickVideoInput').click(); return; }
+    if (head === 'media:open'){ openMedia(parts[2]); return; }
+    if (head === 'media:del'){
+      const ok = await askConfirm('删除这个媒体？', '删除后该文件将从本机数据库中移除，无法恢复。', '确认删除');
+      if (!ok) return;
+      await Media.remove(parts[2]);
+      State.allMedia = await Media.all();
+      renderMine(); renderHome(); renderAccounts();
+      toast('已删除', 'ok');
+      return;
+    }
+    if (head === 'avatar:pick'){
+      State.pendingAvatarTarget = parts[2] === 'mine' ? 'mine' : 'reg';
+      $('#pickAvatarInput').value = '';
+      $('#pickAvatarInput').click();
+      return;
+    }
+
+    /* 账号操作 */
+    if (head === 'account:switch'){
+      const u = Store.findByUid(parts[2]);
+      if (!u){ toast('账号不存在', 'err'); return; }
+      u.lastLoginAt = Date.now(); Store.saveUsers();
+      Store.sessionUid = u.uid; Store.saveSession();
+      renderAccounts(); renderUserChrome();
+      route('view-home');
+      toast('已切换到 ' + u.nick, 'ok');
+      return;
+    }
+    if (head === 'account:del'){
+      const u = Store.findByUid(parts[2]);
+      if (!u) return;
+      const ok = await askConfirm('删除账号「' + u.nick + '」？',
+        '该账号以及它上传的全部图片、视频都会被清除，操作不可撤销。', '确认删除');
+      if (!ok) return;
+      await Media.removeByUid(u.uid);
+      Store.users = Store.users.filter(x => x.uid !== u.uid);
+      Store.saveUsers();
+      if (Store.sessionUid === u.uid){ Store.sessionUid = null; Store.saveSession(); }
+      State.allMedia = await Media.all();
+      if (!Store.current()){ route('view-login'); toast('账号已删除，请重新登录', 'ok'); return; }
+      renderAccounts(); renderUserChrome(); renderHome();
+      toast('账号已删除', 'ok');
+      return;
+    }
+    if (act === 'account:logout'){
+      Store.sessionUid = null; Store.saveSession();
+      $('#userMenu').classList.remove('on');
+      route('view-login');
+      toast('已退出登录', 'ok');
+      return;
+    }
+
+    /* 个人中心 */
+    if (act === 'mine:reset'){ const u = Store.current(); if (u){ $('#profNick').value = u.nick; $('#profSign').value = u.sign || ''; $('#profSignCount').textContent = (u.sign || '').length; } toast('已还原为当前资料', 'info'); return; }
+    if (act === 'mine:save'){
+      const u = Store.current(); if (!u) return;
+      const nick = $('#profNick').value.trim();
+      const sign = $('#profSign').value.trim();
+      if (nick.length < 2 || nick.length > 16){ setErr($('#profNick'), $('#profNickErr'), '昵称需要 2–16 个字符'); return; }
+      setErr($('#profNick'), $('#profNickErr'), '');
+      u.nick = nick; u.sign = sign; Store.saveUsers();
+      renderUserChrome(); renderMine(); renderAccounts(); renderHome();
+      toast('资料已保存', 'ok');
+      return;
+    }
+    if (act === 'mine:change-pwd'){
+      const u = Store.current(); if (!u) return;
+      const o = $('#oldPwd').value, n = $('#newPwd').value, n2 = $('#newPwd2').value;
+      let bad = false;
+      if (hashPwd(o) !== u.pwd){ setErr($('#oldPwd'), $('#oldPwdErr'), '当前密码不正确'); bad = true; } else setErr($('#oldPwd'), $('#oldPwdErr'), '');
+      if (n.length < 6){ setErr($('#newPwd'), $('#newPwdErr'), '新密码至少 6 位'); bad = true; } else setErr($('#newPwd'), $('#newPwdErr'), '');
+      if (n !== n2){ setErr($('#newPwd2'), $('#newPwd2Err'), '两次输入的新密码不一致'); bad = true; } else setErr($('#newPwd2'), $('#newPwd2Err'), '');
+      if (bad) return;
+      u.pwd = hashPwd(n); Store.saveUsers();
+      $('#oldPwd').value = ''; $('#newPwd').value = ''; $('#newPwd2').value = '';
+      toast('密码已修改，请牢记新密码', 'ok');
+      return;
+    }
+  });
+
+  function hex2(act, prefix){ return act.indexOf(prefix + ':') === 0; }
+  function switchLoginMode(mode){
+    $('#loginMail').classList.toggle('on', mode === 'mail');
+    $('#loginQuick').classList.toggle('on', mode === 'quick');
+    $$('[data-act^="ui:login-mode"]').forEach(b => b.setAttribute('aria-selected', String(b.getAttribute('data-act') === 'ui:login-mode:' + mode)));
+    if (mode === 'quick') renderQuickLogin();
+  }
+
+  /* 表单提交 */
+  $('#loginForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    const email = $('#loginEmail').value.trim();
+    const pwd = $('#loginPwd').value;
+    let bad = false;
+    if (!email){ setErr($('#loginEmail'), $('#loginEmailErr'), '请输入 QQ 邮箱'); bad = true; }
+    else if (!RE_QQ.test(email)){ setErr($('#loginEmail'), $('#loginEmailErr'), '请输入 QQ 邮箱，例如 10001@qq.com'); bad = true; }
+    else setErr($('#loginEmail'), $('#loginEmailErr'), '');
+    if (!pwd){ setErr($('#loginPwd'), $('#loginPwdErr'), '请输入密码'); bad = true; } else setErr($('#loginPwd'), $('#loginPwdErr'), '');
+    if (bad) return;
+    const res = doLogin(email, pwd, $('#rememberMe').checked);
+    if (!res.ok){
+      if (res.field === 'email') setErr($('#loginEmail'), $('#loginEmailErr'), res.msg);
+      else setErr($('#loginPwd'), $('#loginPwdErr'), res.msg);
+      toast(res.msg, 'err');
+      return;
+    }
+    enterSite(res.user);
+  });
+  $('#loginEmail').addEventListener('input', () => setErr($('#loginEmail'), $('#loginEmailErr'), ''));
+  $('#loginPwd').addEventListener('input', () => setErr($('#loginPwd'), $('#loginPwdErr'), ''));
+
+  $('#regPwd').addEventListener('input', function(){
+    const s = pwdStrength(this.value);
+    const labels = ['—','偏弱','一般','较强','很强'];
+    const colors = ['#cbd5e1','#ef4444','#f59e0b','#0ea5e9','#10b981'];
+    $('#pwBar').style.width = (s * 25) + '%';
+    $('#pwBar').style.background = colors[s];
+    $('#pwHint').textContent = '密码强度：' + labels[s];
+    $('#pwHint').style.color = s >= 3 ? '#059669' : (s >= 1 ? '#b45309' : 'rgb(var(--muted))');
+  });
+  $('#profSign').addEventListener('input', function(){ $('#profSignCount').textContent = this.value.length; });
+  $('#regEmail').addEventListener('input', () => setErr($('#regEmail'), $('#regEmailErr'), ''));
+  $('#regNick').addEventListener('input', () => setErr($('#regNick'), $('#regNickErr'), ''));
+  $('#regPwd2').addEventListener('input', () => setErr($('#regPwd2'), $('#regPwd2Err'), ''));
+  $('#regPwd').addEventListener('input', () => setErr($('#regPwd'), $('#regPwdErr'), ''));
+  $('#oldPwd').addEventListener('input', () => setErr($('#oldPwd'), $('#oldPwdErr'), ''));
+  $('#profNick').addEventListener('input', () => setErr($('#profNick'), $('#profNickErr'), ''));
+
+  $('#regForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    const email = $('#regEmail').value.trim().toLowerCase();
+    const nick = $('#regNick').value.trim();
+    const pwd = $('#regPwd').value;
+    const pwd2 = $('#regPwd2').value;
+    const agree = $('#regAgree').checked;
+    let bad = false;
+    if (!email){ setErr($('#regEmail'), $('#regEmailErr'), '请输入 QQ 邮箱'); bad = true; }
+    else if (!RE_QQ.test(email)){ setErr($('#regEmail'), $('#regEmailErr'), '邮箱格式不正确，请使用 QQ 邮箱或 Foxmail 邮箱'); bad = true; }
+    else if (Store.findByEmail(email)){ setErr($('#regEmail'), $('#regEmailErr'), '这个邮箱已经注册过，直接登录即可'); bad = true; }
+    else setErr($('#regEmail'), $('#regEmailErr'), '');
+    if (nick.length < 2 || nick.length > 16){ setErr($('#regNick'), $('#regNickErr'), '昵称需要 2–16 个字符'); bad = true; } else setErr($('#regNick'), $('#regNickErr'), '');
+    if (pwd.length < 6){ setErr($('#regPwd'), $('#regPwdErr'), '密码至少 6 位'); bad = true; } else setErr($('#regPwd'), $('#regPwdErr'), '');
+    if (pwd !== pwd2){ setErr($('#regPwd2'), $('#regPwd2Err'), '两次输入的密码不一致'); bad = true; } else setErr($('#regPwd2'), $('#regPwd2Err'), '');
+    $('#regAgreeErr').textContent = agree ? '' : '请先勾选同意使用说明';
+    if (!agree) bad = true;
+    if (bad){ toast('请检查表单中标红的内容', 'err'); return; }
+
+    const u = {
+      uid: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      email: email, nick: nick, pwd: hashPwd(pwd), sign: '',
+      avatar: State.regAvatarData || defaultAvatar(nick),
+      createdAt: Date.now(), lastLoginAt: Date.now()
+    };
+    Store.users.push(u);
+    Store.saveUsers();
+    Store.sessionUid = u.uid; Store.saveSession();
+    State.regAvatarData = '';
+    $('#regAvatar').src = defaultAvatar(nick);
+    this.reset();
+    $('#pwBar').style.width = '0%'; $('#pwHint').textContent = '密码强度：—';
+    renderAccounts();
+    route('view-home');
+    toast('注册成功，欢迎加入云洲空间', 'ok');
+  });
+
+  /* 文件选择器 */
+  $('#pickImageInput').addEventListener('change', function(){ handleImageFiles(this.files); });
+  $('#pickVideoInput').addEventListener('change', function(){ handleVideoFiles(this.files); });
+  $('#pickAvatarInput').addEventListener('change', function(){ handleAvatarFile(this.files && this.files[0]); });
+
+  /* 拖拽上传 */
+  [['#dropImage','image'], ['#dropVideo','video']].forEach(function(pair){
+    const box = $(pair[0]); if (!box) return;
+    const kind = pair[1];
+    ['dragenter','dragover'].forEach(t => box.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); box.classList.add('hot'); }));
+    ['dragleave','drop'].forEach(t => box.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); if (t === 'dragleave' && box.contains(e.relatedTarget)) return; box.classList.remove('hot'); }));
+    box.addEventListener('drop', e => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || !files.length) return;
+      if (kind === 'image') handleImageFiles(files); else handleVideoFiles(files);
+    });
+  });
+
+  /* 点击空白关闭用户菜单 */
+  document.addEventListener('click', function(ev){
+    const menu = $('#userMenu');
+    if (!menu.classList.contains('on')) return;
+    if (ev.target.closest('#userZone') || ev.target.closest('[data-act="ui:user-menu"]')) return;
+    menu.classList.remove('on');
+  }, true);
+
+  /* ESC 关闭模态 */
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape'){ closeModal(); $('#userMenu').classList.remove('on'); }
+  });
+
+  /* ==================== 初始化 ==================== */
+  async function boot(){
+    Store.load();
+    await Media.init();
+    renderLanding();
+    renderQuickLogin();
+    Queue.render();
+    let start = 'view-login';
+    const hash = (location.hash || '').replace('#/', '');
+    const allowed = ['login','register','home','upload','mine','accounts'];
+    if (allowed.indexOf(hash) >= 0) start = 'view-' + hash;
+    const cur = Store.current();
+    if (cur && (start === 'view-login')) start = 'view-home';
+    if (!cur && ['view-home','view-upload','view-mine','view-accounts'].indexOf(start) >= 0) start = 'view-login';
+    route(start);
+    if (Media.useMem) toast('本地数据库不可用，本次上传的内容在刷新后不会保留', 'warn');
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
